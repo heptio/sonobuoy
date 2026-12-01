@@ -240,32 +240,27 @@ push_images() {
     done
 }
 
-# Generates the multi-os manifest for sonobuoy. First argument
+# Generates and pushes the multi-os manifest for sonobuoy. First argument
 # is the tag for the manifest, 2nd is the image tags. 2nd value
 # defaults to IMAGE_VERSION since that should always be pushed.
 gen_manifest_with_tag() {
-    imgTag="${2:-$IMAGE_VERSION}"
+  imgTag="${2:-$IMAGE_VERSION}"
+  sources=()
 
-    for arch in "${LINUX_ARCH[@]}"; do
-        docker manifest create \
-            "$REGISTRY/$TARGET:$1" \
-            --amend "$REGISTRY/$TARGET:$arch-$imgTag"
-    done
-    for VERSION in "${WINVERSIONS[@]}"; do
-        full_version=$(docker manifest inspect ${WIN_AMD64_BASEIMAGE}:${VERSION} | jq '.manifests[0].platform."os.version"' -r)
-        docker manifest create \
-            "$REGISTRY/$TARGET:$1" \
-            --amend "$REGISTRY/$TARGET:win-$WIN_ARCH-$VERSION-$imgTag"
-        docker manifest annotate "$REGISTRY/$TARGET:$1" \
-            "$REGISTRY/$TARGET:win-$WIN_ARCH-$VERSION-$imgTag" \
-            --os-version="${full_version}"
-    done
+  for arch in "${LINUX_ARCH[@]}"; do
+    sources+=("$REGISTRY/$TARGET:$arch-$imgTag")
+  done
+
+  for VERSION in "${WINVERSIONS[@]}"; do
+    sources+=("$REGISTRY/$TARGET:win-$WIN_ARCH-$VERSION-$imgTag")
+  done
+
+  docker buildx imagetools create -t "$REGISTRY/$TARGET:$1" "${sources[@]}"
 }
 
 # Pushes the multi-os manifest for sonobuoy; must be generated first.
 push_manifest_with_tag() {
-    gen_manifest_with_tag "$1"
-    docker manifest push "$REGISTRY/$TARGET:$1"
+  gen_manifest_with_tag "$1"
 }
 
 # Pushes all images and the manifest.
