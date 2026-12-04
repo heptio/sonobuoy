@@ -5,6 +5,7 @@
 # Below is a commented out example of what this may look like:
 
 main: main-toc
+v0.57.6: v0-57-6toc
 v0.57.5: v0-57-5toc
 v0.57.4: v0-57-4toc
 v0.57.3: v0-57-3toc

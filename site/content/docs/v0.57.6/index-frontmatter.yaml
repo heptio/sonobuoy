@@ -1,0 +1,6 @@
+---
+version: v0.57.6
+cascade:
+  layout: docs
+  gh: https://github.com/vmware-tanzu/sonobuoy/tree/v0.57.6
+---
