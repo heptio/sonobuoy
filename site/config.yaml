@@ -32,9 +32,10 @@ params:
   docs_search_index_name: index_name
   docs_search_api_key: api_key
   docs_versioning: true
-  docs_latest: v0.57.5
+  docs_latest: v0.57.6
   docs_versions:
     - main
+    - v0.57.6
     - v0.57.5
     - v0.57.4
     - v0.57.3
